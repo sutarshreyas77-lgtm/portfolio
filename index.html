@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shreyas Sutar — Embedded Systems Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --bg:        #0a0d0f;
+      --surface:   #111518;
+      --border:    #1e2428;
+      --green:     #00e5a0;
+      --green-dim: #00a36c;
+      --amber:     #f5a623;
+      --muted:     #4a5568;
+      --text:      #d1d9e0;
+      --heading:   #eef2f7;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', sans-serif;
+    }
+
+    /* ── RESET ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--green); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; }
+
+    /* ── SIGNAL TRACE (signature element) ──────────────── */
+    .signal-trace {
+      width: 100%;
+      height: 60px;
+      overflow: hidden;
+      opacity: 0.35;
+    }
+    .signal-trace svg { width: 100%; height: 100%; }
+
+    /* ── NAV ────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10, 13, 15, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--green);
+      letter-spacing: 0.05em;
+    }
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--green); text-decoration: none; }
+
+    /* ── HERO ───────────────────────────────────────────── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 100px clamp(1.5rem, 8vw, 7rem) 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+    .hero-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--green);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .hero-label::before {
+      content: '';
+      display: block; width: 28px; height: 1px;
+      background: var(--green);
+    }
+    h1 {
+      font-family: var(--sans);
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 700;
+      color: var(--heading);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.2rem;
+    }
+    h1 span { color: var(--green); }
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text);
+      max-width: 540px;
+      margin-bottom: 2.4rem;
+      font-weight: 300;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: #0a0d0f;
+    }
+    .btn-primary:hover { background: #00ffb3; text-decoration: none; color: #0a0d0f; }
+    .btn-outline {
+      background: transparent;
+      color: var(--green);
+      border: 1px solid var(--green-dim);
+    }
+    .btn-outline:hover { border-color: var(--green); background: rgba(0,229,160,0.06); text-decoration: none; }
+
+    .hero-stats {
+      display: flex; gap: 3rem; margin-top: 3.5rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .stat-val span { color: var(--green); }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 0.1rem;
+    }
+
+    /* ── SECTION COMMON ─────────────────────────────────── */
+    section { padding: 6rem clamp(1.5rem, 8vw, 7rem); }
+    .section-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--green);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 0.7rem;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--heading);
+      line-height: 1.2;
+      margin-bottom: 3rem;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--heading);
+      margin-bottom: 0.3rem;
+    }
+
+    /* ── SKILLS ─────────────────────────────────────────── */
+    #skills { background: var(--surface); }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+    .skill-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.4rem 1.6rem;
+      transition: border-color 0.2s;
+    }
+    .skill-card:hover { border-color: var(--green-dim); }
+    .skill-card-icon {
+      font-size: 1.4rem;
+      margin-bottom: 0.9rem;
+    }
+    .skill-card h3 {
+      font-size: 0.85rem;
+      font-family: var(--mono);
+      color: var(--green);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .skill-tags {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+    }
+    .tag {
+      background: rgba(0,229,160,0.07);
+      border: 1px solid rgba(0,229,160,0.18);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.22rem 0.55rem;
+      border-radius: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── PROJECTS ───────────────────────────────────────── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.8rem;
+      display: flex; flex-direction: column;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .project-card:hover {
+      border-color: var(--green-dim);
+      transform: translateY(-3px);
+    }
+    .project-year {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.6rem;
+    }
+    .project-card h3 { font-size: 1rem; margin-bottom: 0.6rem; }
+    .project-card p {
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.65;
+      flex: 1;
+      margin-bottom: 1.2rem;
+    }
+    .project-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: auto;
+    }
+    .project-link {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--green);
+      display: flex; align-items: center; gap: 0.3rem;
+    }
+    .project-link:hover { text-decoration: none; opacity: 0.8; }
+
+    /* ── EXPERIENCE ─────────────────────────────────────── */
+    #experience { background: var(--surface); }
+    .exp-timeline { display: flex; flex-direction: column; gap: 2rem; }
+    .exp-item {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .exp-item:last-child { border-bottom: none; }
+    .exp-meta {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+    .exp-meta strong { color: var(--amber); display: block; margin-bottom: 0.2rem; }
+    .exp-body h3 { margin-bottom: 0.2rem; }
+    .exp-company {
+      font-size: 0.85rem;
+      color: var(--green-dim);
+      margin-bottom: 0.8rem;
+      font-family: var(--mono);
+    }
+    .exp-bullets { list-style: none; padding: 0; }
+    .exp-bullets li {
+      font-size: 0.9rem;
+      color: var(--text);
+      padding: 0.2rem 0 0.2rem 1.1rem;
+      position: relative;
+    }
+    .exp-bullets li::before {
+      content: '›';
+      position: absolute; left: 0;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* ── EDUCATION ──────────────────────────────────────── */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .edu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.6rem;
+    }
+    .edu-card-badge {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--amber);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.7rem;
+    }
+    .edu-card h3 { font-size: 0.95rem; }
+    .edu-card p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+    .edu-score {
+      display: inline-block;
+      margin-top: 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--green);
+      background: rgba(0,229,160,0.07);
+      border: 1px solid rgba(0,229,160,0.2);
+      padding: 0.2rem 0.6rem;
+      border-radius: 3px;
+    }
+
+    /* ── CONTACT ────────────────────────────────────────── */
+    #contact {
+      text-align: center;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    #contact h2 { margin-bottom: 0.8rem; }
+    #contact .sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+    .contact-links {
+      display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap;
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+      .hero-stats { gap: 2rem; }
+    }
+
+    /* ── SCROLL REVEAL ──────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SS / embedded.systems</div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-content">
+    <div class="hero-label">Available for hire</div>
+    <h1>Shreyas<br/><span>Sutar</span></h1>
+    <p class="hero-sub">
+      Embedded Systems &amp; Firmware Engineer — bridging hardware and software through
+      real-time firmware, PCB design, and IoT systems.
+    </p>
+    <div class="hero-cta">
+      <a href="mailto:sutarshreyas77@gmail.com" class="btn btn-primary">Get in Touch</a>
+      <a href="https://github.com/shreyassutar" target="_blank" class="btn btn-outline">GitHub ↗</a>
+      <a href="https://linkedin.com" target="_blank" class="btn btn-outline">LinkedIn ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-val">4<span>+</span></div>
+        <div class="stat-label">Projects Shipped</div>
+      </div>
+      <div>
+        <div class="stat-val">4500<span>+</span></div>
+        <div class="stat-label">Units Tested</div>
+      </div>
+      <div>
+        <div class="stat-val">8<span>.0</span></div>
+        <div class="stat-label">SGPA (B.E.)</div>
+      </div>
+      <div>
+        <div class="stat-val">5<span>+</span></div>
+        <div class="stat-label">Protocols Mastered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNAL TRACE divider -->
+<div class="signal-trace" aria-hidden="true">
+  <svg viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <polyline
+      points="0,30 60,30 80,10 100,50 120,10 140,50 160,30 240,30 260,10 280,50 300,30 380,30 400,10 420,50 440,10 460,50 480,30 560,30 580,10 600,50 620,30 700,30 720,10 740,50 760,30 840,30 860,10 880,50 900,30 980,30 1000,10 1020,50 1040,30 1200,30"
+      fill="none" stroke="#00e5a0" stroke-width="1.5"
+    />
+  </svg>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">// 01 — Capabilities</div>
+  <h2>Technical Skills</h2>
+  <div class="skills-grid reveal">
+
+    <div class="skill-card">
+      <div class="skill-card-icon">🔌</div>
+      <h3>Hardware &amp; Power</h3>
+      <div class="skill-tags">
+        <span class="tag">PCB Design (KiCad)</span>
+        <span class="tag">Signal Integrity</span>
+        <span class="tag">Oscilloscope</span>
+        <span class="tag">Multimeter</span>
+        <span class="tag">Soldering</span>
+        <span class="tag">Power Supply Design</span>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-icon">⚡</div>
+      <h3>Core Electronics</h3>
+      <div class="skill-tags">
+        <span class="tag">Analog Circuit Design</span>
+        <span class="tag">Digital Design</span>
+        <span class="tag">Sensors &amp; Actuators</span>
+        <span class="tag">Signal Processing</span>
+        <span class="tag">Control Systems</span>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-icon">🤖</div>
+      <h3>Embedded Systems</h3>
+      <div class="skill-tags">
+        <span class="tag">ESP32</span>
+        <span class="tag">ESP8266</span>
+        <span class="tag">Arduino</span>
+        <span class="tag">Embedded C/C++</span>
+        <span class="tag">GPIO</span>
+        <span class="tag">Timers</span>
+        <span class="tag">Interrupts</span>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-icon">📡</div>
+      <h3>Communication</h3>
+      <div class="skill-tags">
+        <span class="tag">UART</span>
+        <span class="tag">I2C</span>
+        <span class="tag">SPI</span>
+        <span class="tag">CAN Bus</span>
+        <span class="tag">Modbus</span>
+        <span class="tag">RS-485</span>
+        <span class="tag">Ethernet</span>
+        <span class="tag">WiFi</span>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-icon">💻</div>
+      <h3>Programming &amp; Tools</h3>
+      <div class="skill-tags">
+        <span class="tag">C/C++</span>
+        <span class="tag">Python</span>
+        <span class="tag">Keil MDK</span>
+        <span class="tag">Arduino IDE</span>
+        <span class="tag">Proteus</span>
+        <span class="tag">Git/GitHub</span>
+      </div>
+    </div>
+
+    <div class="skill-card">
+      <div class="skill-card-icon">🌐</div>
+      <h3>IoT Platforms</h3>
+      <div class="skill-tags">
+        <span class="tag">Blynk IoT</span>
+        <span class="tag">MQTT</span>
+        <span class="tag">Wi-Fi Integration</span>
+        <span class="tag">Cloud Dashboards</span>
+        <span class="tag">OTA Updates</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">// 02 — Work</div>
+  <h2>Projects</h2>
+  <div class="projects-grid reveal">
+
+    <div class="project-card">
+      <div class="project-year">2026</div>
+      <h3>Solar Panel Maintenance Alert System</h3>
+      <p>IoT-based monitoring system using ESP8266 NodeMCU, voltage sensor, and IRLZ44N MOSFET. Threshold-based fault detection identifies voltage drops from dust, shading, or panel faults and fires real-time Blynk mobile notifications.</p>
+      <div class="skill-tags" style="margin-bottom:1.2rem;">
+        <span class="tag">ESP8266</span><span class="tag">Blynk</span><span class="tag">IoT</span><span class="tag">Embedded C</span>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-year">2025</div>
+      <h3>Obstacle Detection &amp; Avoidance Robot</h3>
+      <p>Autonomous mobile robot using Arduino Uno, HC-SR04 ultrasonic sensor, and L293D motor driver. Servo-based environmental scanning with distance-driven motion algorithms achieves collision-free navigation.</p>
+      <div class="skill-tags" style="margin-bottom:1.2rem;">
+        <span class="tag">Arduino</span><span class="tag">Embedded C</span><span class="tag">Servo</span><span class="tag">Ultrasonic</span>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-year">2025</div>
+      <h3>Underground Cable Fault Detection</h3>
+      <p>Resistance-based fault detection system that pinpoints 3-phase cable faults with up to 1 km location precision and under 5% error margin — eliminating costly manual tracing.</p>
+      <div class="skill-tags" style="margin-bottom:1.2rem;">
+        <span class="tag">Arduino</span><span class="tag">C++</span><span class="tag">Analog Design</span>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-year">2023</div>
+      <h3>IoT Weather Monitoring System</h3>
+      <p>Sponsored project integrating ESP32 with DHT11, LM35, Soil Moisture, Rain Gauge, and Wind Sensors. Live data streamed to Blynk Cloud with web and mobile dashboards for remote environmental monitoring.</p>
+      <div class="skill-tags" style="margin-bottom:1.2rem;">
+        <span class="tag">ESP32</span><span class="tag">Blynk</span><span class="tag">IoT</span><span class="tag">Multi-Sensor</span>
+      </div>
+      <div class="project-footer">
+        <a href="#" class="project-link">GitHub ↗</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">// 03 — Experience</div>
+  <h2>Work Experience</h2>
+  <div class="exp-timeline reveal">
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <strong>Jul–Sep 2022</strong>
+        3 months<br/>Pune, MH
+      </div>
+      <div class="exp-body">
+        <h3>Student Intern</h3>
+        <div class="exp-company">Gizmo Home Automation Pvt. Ltd.</div>
+        <ul class="exp-bullets">
+          <li>Assembled and tested 4,500+ solar-powered LED lighting units for cruise ship applications.</li>
+          <li>Performed functional testing, defect inspection, and packaging at production scale.</li>
+          <li>Participated in customer site visits for hands-on requirement analysis.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item">
+      <div class="exp-meta">
+        <strong>1 Month</strong>
+        Pune, MH
+      </div>
+      <div class="exp-body">
+        <h3>Embedded Systems Intern</h3>
+        <div class="exp-company">Espark Tech Pvt. Ltd.</div>
+        <ul class="exp-bullets">
+          <li>Gained hands-on experience in microcontroller programming and sensor interfacing.</li>
+          <li>Built Proteus simulations and performed hardware assembly and PCB soldering for embedded system applications.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">// 04 — Education</div>
+  <h2>Education</h2>
+  <div class="edu-grid reveal">
+
+    <div class="edu-card">
+      <div class="edu-card-badge">B.E. — In Progress</div>
+      <h3>Electronics &amp; Telecommunication Engineering</h3>
+      <p>KJ's Trinity Academy of Engineering, Pune<br/>Aug 2024 – Present</p>
+      <span class="edu-score">SGPA 8.00</span>
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-card-badge">Diploma — Completed</div>
+      <h3>Electronics &amp; Telecommunication Engineering</h3>
+      <p>Government Polytechnic, Pune<br/>Jul 2024 – Completed</p>
+      <span class="edu-score">76.75%</span>
+    </div>
+
+    <div class="edu-card">
+      <div class="edu-card-badge">SSC — Completed</div>
+      <h3>Secondary School Certificate</h3>
+      <p>MES Vimlabai Garware Highschool, Pune<br/>Mar 2020</p>
+      <span class="edu-score">72.20%</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- SIGNAL TRACE divider -->
+<div class="signal-trace" aria-hidden="true">
+  <svg viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <polyline
+      points="0,30 100,30 120,10 140,50 160,30 260,30 280,10 300,50 320,10 340,50 360,30 460,30 480,10 500,50 520,30 620,30 640,10 660,50 680,30 780,30 800,10 820,50 840,30 940,30 960,10 980,50 1000,30 1200,30"
+      fill="none" stroke="#00e5a0" stroke-width="1.5"
+    />
+  </svg>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">// 05 — Let's Connect</div>
+  <h2>Open to Opportunities</h2>
+  <p class="sub">Seeking Embedded Systems Engineer or Firmware Engineer roles.<br/>Let's build something precise together.</p>
+  <div class="contact-links">
+    <a href="mailto:sutarshreyas77@gmail.com" class="btn btn-primary">sutarshreyas77@gmail.com</a>
+    <a href="tel:+917757020852" class="btn btn-outline">+91 7757020852</a>
+    <a href="https://linkedin.com" target="_blank" class="btn btn-outline">LinkedIn ↗</a>
+    <a href="https://github.com" target="_blank" class="btn btn-outline">GitHub ↗</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Shreyas Sutar — Built with purpose, not a template.</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
